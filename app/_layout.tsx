@@ -23,7 +23,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
         <Stack>
+          {/* <Stack.Screen name="index" options={{ title: "Home" }} /> */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="details" options={{ title: "Details" }} />
           <Stack.Screen
             name="modal"
             options={{ presentation: "modal", title: "Modal" }}

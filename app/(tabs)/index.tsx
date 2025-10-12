@@ -1,244 +1,167 @@
+import { FlashList, useLayoutState } from "@shopify/flash-list";
 import React, { useState } from "react";
 import {
-  ActivityIndicator,
-  Button,
   FlatList,
+  Pressable,
+  ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
-import { useTodosManager } from "../../hooks/todos/useTodosManager";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function HomeScreen() {
-  const {
-    todos,
-    isLoading,
-    addTodo,
-    deleteTodo,
-    toggleTodo,
-    filter,
-    setFilter,
-    isAdding,
-    isDeleting,
-    isToggling,
-  } = useTodosManager();
+const DUMMY_DATA = Array.from({ length: 5000 }, (_, index) => ({
+  id: `item-${index}`,
+  text: `아이템 번호 #${index}`,
+}));
 
-  const [newTodoTitle, setNewTodoTitle] = useState("");
-
-  const handleAddTodo = () => {
-    if (newTodoTitle.trim()) {
-      addTodo({ title: newTodoTitle, completed: false });
-      setNewTodoTitle("");
-    }
-  };
-
-  if (isLoading && !todos.length) {
-    return (
-      <View>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
+const Item: React.FC<{ text: string }> = React.memo(function Item({ text }) {
   return (
-    <View style={styles.container}>
-      <Text>todos</Text>
-      <View style={styles.filterContainer}>
-        <TouchableOpacity
-          style={[styles.filterButton, filter === "all" && styles.activeFilter]}
-          onPress={() => setFilter("all")}
-        >
-          <Text style={styles.filterText}>전체</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === "completed" && styles.activeFilter,
-          ]}
-          onPress={() => setFilter("completed")}
-        >
-          <Text style={styles.filterText}>완료</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === "incompleted" && styles.activeFilter,
-          ]}
-          onPress={() => setFilter("incompleted")}
-        >
-          <Text style={styles.filterText}>미완료</Text>
-        </TouchableOpacity>
-      </View>
+    <View style={styles.item}>
+      <Text style={styles.itemText}>{text}</Text>
+    </View>
+  );
+});
 
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="새로운 할 일..."
-          value={newTodoTitle}
-          onChangeText={setNewTodoTitle}
-          placeholderTextColor="#888"
-        />
-        <Button
-          title={isAdding ? "추가 중..." : "추가"}
-          onPress={handleAddTodo}
-          disabled={isAdding}
-        />
-      </View>
+// ScrollView
+const ScrollViewExample = () => (
+  <SafeAreaView style={styles.container}>
+    <Text style={styles.title}>ScrollView 예제 (5000개)</Text>
+    <ScrollView>
+      {DUMMY_DATA.map((item) => (
+        <Item key={item.id} text={item.text} />
+      ))}
+    </ScrollView>
+  </SafeAreaView>
+);
 
-      <FlatList
-        data={todos}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.todoItem}>
-            <TouchableOpacity
-              style={styles.checkbox}
-              onPress={() =>
-                toggleTodo({ id: item.id, completed: !item.completed })
-              }
-              disabled={isToggling}
-            >
-              <View
-                style={[
-                  styles.checkboxInner,
-                  item.completed && styles.checkboxChecked,
-                ]}
-              >
-                {item.completed && <Text style={styles.checkmark}>✓</Text>}
-              </View>
-            </TouchableOpacity>
-            <Text style={styles.todoTitle}>{item.title}</Text>
-            <TouchableOpacity
-              style={[styles.button, styles.deleteButton]}
-              onPress={() => deleteTodo(item.id)}
-              disabled={isDeleting}
-            >
-              <Text style={styles.buttonText}>삭제</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>할 일이 없습니다.</Text>
-        }
+// FlatList
+const FlatListExample = () => (
+  <SafeAreaView style={styles.container}>
+    <Text style={styles.title}>FlatList 예제 (표준 최적화)</Text>
+    <FlatList
+      data={DUMMY_DATA}
+      renderItem={({ item }) => <Item text={item.text} />}
+      keyExtractor={(item) => item.id} // key id
+      initialNumToRender={10}
+      maxToRenderPerBatch={10}
+      windowSize={5}
+      getItemLayout={(data, index) => ({
+        length: 80 + 16,
+        offset: (80 + 16) * index,
+        index,
+      })}
+      contentContainerStyle={{ paddingHorizontal: 40 }}
+    />
+  </SafeAreaView>
+);
+
+// FlashList
+const FlashListExample = () => (
+  <SafeAreaView style={styles.container}>
+    <Text style={styles.title}>FlashList v2 예제 (최신 기능)</Text>
+    <View style={{ flex: 1 }}>
+      <FlashList
+        data={DUMMY_DATA}
+        renderItem={({ item }) => <DynamicItem text={item.text} />}
+        keyExtractor={(item) => item.id}
+        onStartReached={() => console.log("리스트의 시작점에 도달했습니다.")}
+        onStartReachedThreshold={0.1}
+        onEndReached={() => console.log("리스트의 끝에 도달했습니다.")}
+        onEndReachedThreshold={0.1}
+        contentContainerStyle={{ paddingHorizontal: 16 }}
       />
     </View>
+  </SafeAreaView>
+);
+
+const DynamicItem: React.FC<{ text: string }> = React.memo(function Item({
+  text,
+}) {
+  const [isExpanded, setIsExpanded] = useLayoutState(false);
+
+  const height = isExpanded ? 150 : 80;
+
+  return (
+    <Pressable onPress={() => setIsExpanded(!isExpanded)}>
+      <View
+        style={[
+          styles.item,
+          { height, backgroundColor: isExpanded ? "#d8b4fe" : "#f9c2ff" },
+        ]}
+      >
+        <Text style={styles.itemText}>{text}</Text>
+        {isExpanded && <Text style={{ marginTop: 10 }}>늘리기</Text>}
+      </View>
+    </Pressable>
+  );
+});
+
+export default function Screen() {
+  const [currentExample, setCurrentExample] = useState<
+    "scroll" | "flat" | "flash"
+  >("scroll");
+
+  return (
+    <SafeAreaView style={styles.mainContainer}>
+      <View style={styles.buttonContainer}>
+        <Text
+          style={[
+            styles.button,
+            currentExample === "scroll" && styles.activeButton,
+          ]}
+          onPress={() => setCurrentExample("scroll")}
+        >
+          ScrollView
+        </Text>
+        <Text
+          style={[
+            styles.button,
+            currentExample === "flat" && styles.activeButton,
+          ]}
+          onPress={() => setCurrentExample("flat")}
+        >
+          FlatList
+        </Text>
+        <Text
+          style={[
+            styles.button,
+            currentExample === "flash" && styles.activeButton,
+          ]}
+          onPress={() => setCurrentExample("flash")}
+        >
+          FlashList
+        </Text>
+      </View>
+
+      {currentExample === "scroll" && <ScrollViewExample />}
+      {currentExample === "flat" && <FlatListExample />}
+      {currentExample === "flash" && <FlashListExample />}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    backgroundColor: "#f5f5f5",
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    marginRight: 8,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  checkboxInner: {
-    width: 20,
-    height: 20,
-    borderWidth: 2,
-    borderColor: "#007AFF",
-    borderRadius: 4,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  checkboxChecked: {
-    backgroundColor: "#007AFF",
-  },
-  checkmark: {
-    color: "white",
-    fontSize: 14,
-    fontWeight: "bold",
-  },
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  filterContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: 10,
-  },
-  filterButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    backgroundColor: "#ddd",
-  },
-  activeFilter: {
-    backgroundColor: "#007AFF",
-  },
-  filterText: {
-    color: "#333",
-    fontWeight: "bold",
-  },
-  inputContainer: {
-    flexDirection: "row",
-    marginBottom: 16,
-    marginTop: 8,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    padding: 10,
-    borderRadius: 5,
-    marginRight: 8,
-    backgroundColor: "white",
-    fontSize: 16,
-  },
-  todoItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: "white",
-    borderRadius: 5,
-    marginBottom: 8,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 1.41,
-  },
-  todoTitle: {
-    fontSize: 16,
-    flex: 1,
-  },
-  emptyText: {
-    textAlign: "center",
-    marginTop: 50,
-    fontSize: 18,
-    color: "#888",
-  },
-  completedTodo: {
-    textDecorationLine: "line-through",
-    color: "#888",
-  },
+  mainContainer: { flex: 1 },
+  container: { flex: 1, marginTop: StatusBar.currentHeight || 0 },
   buttonContainer: {
     flexDirection: "row",
-    gap: 8,
+    padding: 10,
+    justifyContent: "space-around",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
   },
-  button: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 4,
+  button: { padding: 10, borderRadius: 8, overflow: "hidden" },
+  activeButton: { backgroundColor: "#007AFF", color: "white" },
+  title: { fontSize: 18, fontWeight: "bold", padding: 16, textAlign: "center" },
+  item: {
+    backgroundColor: "#f9c2ff",
+    padding: 20,
+    marginVertical: 8,
+    height: 80,
+    borderRadius: 8,
+    justifyContent: "center",
   },
-  toggleButton: {
-    backgroundColor: "#4CAF50",
-  },
-  deleteButton: {
-    backgroundColor: "#F44336",
-  },
-  buttonText: {
-    color: "white",
-    fontWeight: "600",
-  },
+  itemText: { fontSize: 18 },
 });
