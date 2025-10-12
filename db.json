@@ -1,0 +1,24 @@
+{
+  "todos": [
+    {
+      "id": "2",
+      "title": "useMutation으로 목록 추가하기",
+      "completed": false
+    },
+    {
+      "id": "3",
+      "title": "useMutation으로 목록 삭제하기",
+      "completed": false
+    },
+    {
+      "id": "4",
+      "title": "zustand로 필터링하기",
+      "completed": true
+    },
+    {
+      "id": "44ff",
+      "title": "d",
+      "completed": true
+    }
+  ]
+}
