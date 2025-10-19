@@ -1,167 +1,129 @@
-import { FlashList, useLayoutState } from "@shopify/flash-list";
-import React, { useState } from "react";
+import * as Location from "expo-location";
+import { AppleMaps, GoogleMaps } from "expo-maps";
+import { useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  ScrollView,
-  StatusBar,
+  Alert,
+  Platform,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-const DUMMY_DATA = Array.from({ length: 5000 }, (_, index) => ({
-  id: `item-${index}`,
-  text: `아이템 번호 #${index}`,
-}));
-
-const Item: React.FC<{ text: string }> = React.memo(function Item({ text }) {
-  return (
-    <View style={styles.item}>
-      <Text style={styles.itemText}>{text}</Text>
-    </View>
+export default function HomeScreen() {
+  const [location, setLocation] = useState<Location.LocationObject | null>(
+    null
   );
-});
+  const [isLoading, setIsLoading] = useState(false);
+  const [cameraPosition, setCameraPosition] = useState({
+    coordinates: {
+      latitude: 37.5665,
+      longitude: 126.978,
+    },
+    zoom: 15,
+  });
 
-// ScrollView
-const ScrollViewExample = () => (
-  <SafeAreaView style={styles.container}>
-    <Text style={styles.title}>ScrollView 예제 (5000개)</Text>
-    <ScrollView>
-      {DUMMY_DATA.map((item) => (
-        <Item key={item.id} text={item.text} />
-      ))}
-    </ScrollView>
-  </SafeAreaView>
-);
+  const latitude = location?.coords.latitude || 37.5665;
+  const longitude = location?.coords.longitude || 126.978;
 
-// FlatList
-const FlatListExample = () => (
-  <SafeAreaView style={styles.container}>
-    <Text style={styles.title}>FlatList 예제 (표준 최적화)</Text>
-    <FlatList
-      data={DUMMY_DATA}
-      renderItem={({ item }) => <Item text={item.text} />}
-      keyExtractor={(item) => item.id} // key id
-      initialNumToRender={10}
-      maxToRenderPerBatch={10}
-      windowSize={5}
-      getItemLayout={(data, index) => ({
-        length: 80 + 16,
-        offset: (80 + 16) * index,
-        index,
-      })}
-      contentContainerStyle={{ paddingHorizontal: 40 }}
-    />
-  </SafeAreaView>
-);
+  const getCurrentLocation = async () => {
+    try {
+      let { status } = await Location.requestForegroundPermissionsAsync();
 
-// FlashList
-const FlashListExample = () => (
-  <SafeAreaView style={styles.container}>
-    <Text style={styles.title}>FlashList v2 예제 (최신 기능)</Text>
-    <View style={{ flex: 1 }}>
-      <FlashList
-        data={DUMMY_DATA}
-        renderItem={({ item }) => <DynamicItem text={item.text} />}
-        keyExtractor={(item) => item.id}
-        onStartReached={() => console.log("리스트의 시작점에 도달했습니다.")}
-        onStartReachedThreshold={0.1}
-        onEndReached={() => console.log("리스트의 끝에 도달했습니다.")}
-        onEndReachedThreshold={0.1}
-        contentContainerStyle={{ paddingHorizontal: 16 }}
-      />
-    </View>
-  </SafeAreaView>
-);
+      if (status !== "granted") {
+        Alert.alert("위치 권한이 필요합니다.");
+        return;
+      }
 
-const DynamicItem: React.FC<{ text: string }> = React.memo(function Item({
-  text,
-}) {
-  const [isExpanded, setIsExpanded] = useLayoutState(false);
+      let location = await Location.getCurrentPositionAsync();
+      setLocation(location);
 
-  const height = isExpanded ? 150 : 80;
+      setCameraPosition({
+        coordinates: {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        },
+        zoom: 10,
+      });
 
-  return (
-    <Pressable onPress={() => setIsExpanded(!isExpanded)}>
-      <View
-        style={[
-          styles.item,
-          { height, backgroundColor: isExpanded ? "#d8b4fe" : "#f9c2ff" },
-        ]}
-      >
-        <Text style={styles.itemText}>{text}</Text>
-        {isExpanded && <Text style={{ marginTop: 10 }}>늘리기</Text>}
+      Alert.alert(
+        `${location.coords.latitude} , ${location.coords.longitude} 위치를 가져왔습니다.`
+      );
+    } catch (error) {
+      Alert.alert("위치를 가져올 수 없습니다.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (Platform.OS === "ios") {
+    return (
+      <View style={{ flex: 1 }}>
+        <AppleMaps.View
+          style={{ flex: 1 }}
+          markers={[{ coordinates: { latitude, longitude }, title: "내 위치" }]}
+          cameraPosition={cameraPosition}
+        />
+        <TouchableOpacity
+          style={styles.locationButton}
+          disabled={isLoading}
+          onPress={getCurrentLocation}
+        >
+          <Text style={styles.buttonText}>
+            {isLoading ? "위치 가져오는 중..." : "📍 현재 위치 가져오기"}
+          </Text>
+        </TouchableOpacity>
       </View>
-    </Pressable>
-  );
-});
-
-export default function Screen() {
-  const [currentExample, setCurrentExample] = useState<
-    "scroll" | "flat" | "flash"
-  >("scroll");
-
-  return (
-    <SafeAreaView style={styles.mainContainer}>
-      <View style={styles.buttonContainer}>
-        <Text
-          style={[
-            styles.button,
-            currentExample === "scroll" && styles.activeButton,
-          ]}
-          onPress={() => setCurrentExample("scroll")}
+    );
+  } else if (Platform.OS === "android") {
+    return (
+      <View style={{ flex: 1 }}>
+        <GoogleMaps.View
+          style={{ flex: 1 }}
+          markers={[{ coordinates: { latitude, longitude }, title: "내 위치" }]}
+        />
+        <TouchableOpacity
+          style={styles.locationButton}
+          disabled={isLoading}
+          onPress={getCurrentLocation}
         >
-          ScrollView
-        </Text>
-        <Text
-          style={[
-            styles.button,
-            currentExample === "flat" && styles.activeButton,
-          ]}
-          onPress={() => setCurrentExample("flat")}
-        >
-          FlatList
-        </Text>
-        <Text
-          style={[
-            styles.button,
-            currentExample === "flash" && styles.activeButton,
-          ]}
-          onPress={() => setCurrentExample("flash")}
-        >
-          FlashList
-        </Text>
+          <Text style={styles.buttonText}>
+            {isLoading ? "위치 가져오는 중..." : "📍 현재 위치 가져오기"}
+          </Text>
+        </TouchableOpacity>
       </View>
-
-      {currentExample === "scroll" && <ScrollViewExample />}
-      {currentExample === "flat" && <FlatListExample />}
-      {currentExample === "flash" && <FlashListExample />}
-    </SafeAreaView>
-  );
+    );
+  } else {
+    return <Text>Maps are only available on Android and iOS</Text>;
+  }
 }
 
 const styles = StyleSheet.create({
-  mainContainer: { flex: 1 },
-  container: { flex: 1, marginTop: StatusBar.currentHeight || 0 },
-  buttonContainer: {
-    flexDirection: "row",
-    padding: 10,
-    justifyContent: "space-around",
-    borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+  container: {
+    flex: 1,
   },
-  button: { padding: 10, borderRadius: 8, overflow: "hidden" },
-  activeButton: { backgroundColor: "#007AFF", color: "white" },
-  title: { fontSize: 18, fontWeight: "bold", padding: 16, textAlign: "center" },
-  item: {
-    backgroundColor: "#f9c2ff",
-    padding: 20,
-    marginVertical: 8,
-    height: 80,
-    borderRadius: 8,
-    justifyContent: "center",
+  locationButton: {
+    position: "absolute",
+    bottom: 50,
+    left: 20,
+    right: 20,
+    backgroundColor: "#007AFF",
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
-  itemText: { fontSize: 18 },
+  buttonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
 });
