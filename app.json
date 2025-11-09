@@ -8,39 +8,40 @@
     "scheme": "myreactnativeapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-        "ios": {
-          "supportsTablet": true,
-          "bundleIdentifier": "com.summer.didi.myreactnativeapp",
-          "config": {
-            "googleMaps": {
-              "apiKey": "AIzaSyD5AB1ljUVJ4h7YXcCuUAUB_-tXby_h_34"
-            }
-          },
-          "infoPlist": {
-            "NSLocationWhenInUseUsageDescription": "현재 위치를 지도에 표시하기 위해서 위치정보가 필요합니다.",
-            "ITSAppUsesNonExemptEncryption": false
-          }
-        },
-        "android": {
-          "adaptiveIcon": {
-            "backgroundColor": "#E6F4FE",
-            "foregroundImage": "./assets/images/android-icon-foreground.png",
-            "backgroundImage": "./assets/images/android-icon-background.png",
-            "monochromeImage": "./assets/images/android-icon-monochrome.png"
-          },
-          "edgeToEdgeEnabled": true,
-          "predictiveBackGestureEnabled": false,
-          "package": "com.summer.didi.myreactnativeapp",
-          "config": {
-            "googleMaps": {
-              "apiKey": "AIzaSyCDkVNLhOfF2fN5c_YhYTy1wPEerDsfBwA"
-            }
-          },
-          "permissions": [
-            "android.permission.ACCESS_FINE_LOCATION",
-            "android.permission.ACCESS_COARSE_LOCATION"
-          ]
-        },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.summer.didi.myreactnativeapp",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyD5AB1ljUVJ4h7YXcCuUAUB_-tXby_h_34"
+        }
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "현재 위치를 지도에 표시하기 위해서 위치정보가 필요합니다.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.summer.didi.myreactnativeapp",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCDkVNLhOfF2fN5c_YhYTy1wPEerDsfBwA"
+        }
+      },
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "googleServicesFile": "./google-services.json"
+    },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
@@ -50,7 +51,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splashicon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
@@ -67,12 +68,24 @@
           }
         }
       ],
-      [ // expo-maps 플러그인 설정
+      [
         "expo-maps",
         {
           "requestLocationPermission": true,
           "locationPermission": "$(PRODUCT_NAME) 위치 정보 사용 권한 허용 요청",
           "googleMapsApiKey": "AIzaSyCDkVNLhOfF2fN5c_YhYTy1wPEerDsfBwA"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "사진 허용을 해주세요."
+        }
+      ],
+      [
+        "expo-web-browser",
+        {
+          "experimentalLauncherActivity": true
         }
       ]
     ],

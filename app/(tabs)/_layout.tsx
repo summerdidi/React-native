@@ -26,6 +26,25 @@ export default function TabLayout() {
           ),
         }}
       />
+        <Tabs.Screen
+        name="webBrowser"
+        options={{
+          title: "webBrowser",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="house.fill" color={color} />
+          ),
+        }}
+      />
+        <Tabs.Screen
+        name="webView"
+        options={{
+          title: "webView",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="house.fill" color={color} />
+          ),
+        }}
+      />
+      
     </Tabs>
     
   );
