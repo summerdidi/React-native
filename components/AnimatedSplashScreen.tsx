@@ -19,13 +19,21 @@ const AnimatedSplashScreen: React.FC<AnimatedSplashScreenProps> = ({
     try {
       await SplashScreen.hideAsync();
     } catch (e) {
-      onAnimationFinish();
+      console.error("스플래시 스크린 숨기기 실패:", e);
+      // 에러가 발생해도 앱은 계속 진행
     }
-  }, [onAnimationFinish]);
+  }, []);
 
   useEffect(() => {
     if (isDataReady) {
       console.log("스플래시 데이터 준비 완료. svg 애니메이션 시작");
+      
+      // 타임아웃 설정: 애니메이션이 완료되지 않아도 최대 2초 후에는 진행
+      const timeoutId = setTimeout(() => {
+        console.warn("스플래시 애니메이션 타임아웃, 강제 완료");
+        onAnimationFinish();
+      }, 2000);
+      
       Animated.parallel([
         Animated.timing(opacity, {
           toValue: 0,
@@ -38,8 +46,13 @@ const AnimatedSplashScreen: React.FC<AnimatedSplashScreenProps> = ({
           useNativeDriver: true,
         }),
       ]).start(() => {
+        clearTimeout(timeoutId);
         onAnimationFinish();
       });
+      
+      return () => {
+        clearTimeout(timeoutId);
+      };
     }
   }, [isDataReady, opacity, scale, onAnimationFinish]);
 

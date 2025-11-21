@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.summer.didi.myreactnativeapp",
+      "bundleIdentifier": "com.summer.myreactnativeapp",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyD5AB1ljUVJ4h7YXcCuUAUB_-tXby_h_34"
@@ -42,11 +42,16 @@
       ],
       "googleServicesFile": "./google-services.json"
     },
+    "runtimeVersion": "1.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/1408eeff-4577-4e8a-8d06-ff44dd1db58d"
+    },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "expo-notifications",
       "expo-router",
       [
         "expo-splash-screen",
@@ -65,6 +70,14 @@
         {
           "ios": {
             "useFrameworks": "static"
+          },
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "minSdkVersion": 24,
+            "buildToolsVersion": "36.0.0",
+            "gradleVersion": "8.14.3",
+            "agpVersion": "8.7.3"
           }
         }
       ],
@@ -97,6 +110,9 @@
       "router": {},
       "eas": {
         "projectId": "1408eeff-4577-4e8a-8d06-ff44dd1db58d"
+      },
+      "featureFlags": {
+        "enablePushNotifications": true
       }
     }
   }
